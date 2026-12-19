@@ -29,8 +29,8 @@ final class MTAServerConnection {
                 switch state {
                 case .ready:
                     self?.onStatusChanged?("TCP connected")
-                case .failed:
-                    self?.onStatusChanged?("Connection failed")
+                case .failed(let error):
+                    self?.onStatusChanged?("Connection failed: \(error.localizedDescription)")
                 case .cancelled:
                     self?.onStatusChanged?("Disconnected")
                 case .preparing:
