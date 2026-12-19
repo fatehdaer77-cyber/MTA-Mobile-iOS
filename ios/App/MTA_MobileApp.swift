@@ -11,6 +11,9 @@ struct MTAMobileApp: App {
 
 struct ContentView: View {
     @State private var serverAddress = ""
+    @State private var status = "Not connected"
+
+    private let connection = MTAServerConnection()
 
     var body: some View {
         NavigationStack {
@@ -19,23 +22,34 @@ struct ContentView: View {
                     .font(.largeTitle)
                     .bold()
 
-                Text("Multiplayer for iOS")
-                    .foregroundStyle(.secondary)
-
                 TextField("Server IP:Port", text: $serverAddress)
                     .textFieldStyle(.roundedBorder)
                     .autocorrectionDisabled()
 
                 Button("CONNECT") {
-                    print("Server: \(serverAddress)")
+                    guard let address = MTAServerAddress.parse(serverAddress) else {
+                        status = "Invalid server address"
+                        return
+                    }
+
+                    connection.onStatusChanged = { newStatus in
+                        status = newStatus
+                    }
+
+                    connection.connect(
+                        host: address.host,
+                        port: address.port
+                    )
                 }
                 .buttonStyle(.borderedProminent)
+
+                Text(status)
+                    .foregroundStyle(.secondary)
 
                 Spacer()
 
                 Text("Development version 0.1")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
             }
             .padding()
             .navigationTitle("MTA Mobile")
