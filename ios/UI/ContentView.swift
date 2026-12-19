@@ -11,7 +11,7 @@ struct ContentView: View {
                 Color(red: 0.04, green: 0.06, blue: 0.10)
                     .ignoresSafeArea()
 
-                VStack(spacing: 25) {
+                VStack(spacing: 24) {
                     Spacer()
 
                     Text("MTA")
@@ -25,20 +25,29 @@ struct ContentView: View {
                     TextField("IP сервера:порт", text: $serverAddress)
                         .textFieldStyle(.roundedBorder)
                         .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
 
                     Button("ПОДКЛЮЧИТЬСЯ") {
-                        status = "Подготовка подключения..."
+                        status = "Сетевой модуль ещё разрабатывается"
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.cyan)
                     .frame(maxWidth: .infinity)
+
+                    NavigationLink(destination: ServerListView()) {
+                        Text("СПИСОК СЕРВЕРОВ")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.cyan)
 
                     Text(status)
                         .foregroundStyle(.white.opacity(0.7))
 
                     Spacer()
 
-                    Text("MTA Mobile iOS • Development 0.1")
+                    Text("MTA Mobile iOS • Development 0.2")
                         .font(.caption)
                         .foregroundStyle(.gray)
                 }
@@ -46,5 +55,6 @@ struct ContentView: View {
             }
             .toolbar(.hidden)
         }
+        .preferredColorScheme(.dark)
     }
 }
