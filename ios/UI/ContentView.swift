@@ -1,9 +1,9 @@
-
 import SwiftUI
 
 struct ContentView: View {
     @State private var serverAddress = ""
     @State private var status = "Не подключено"
+    @State private var connection = MTAServerConnection()
 
     var body: some View {
         NavigationStack {
@@ -11,7 +11,7 @@ struct ContentView: View {
                 Color(red: 0.04, green: 0.06, blue: 0.10)
                     .ignoresSafeArea()
 
-                VStack(spacing: 24) {
+                VStack(spacing: 22) {
                     Spacer()
 
                     Text("MTA")
@@ -28,26 +28,43 @@ struct ContentView: View {
                         .textInputAutocapitalization(.never)
 
                     Button("ПОДКЛЮЧИТЬСЯ") {
-                        status = "Сетевой модуль ещё разрабатывается"
+                        guard let address =
+                            MTAServerAddress.parse(serverAddress) else {
+                            status = "Неверный адрес сервера"
+                            return
+                        }
+
+                        connection.onStatusChanged = { newStatus in
+                            DispatchQueue.main.async {
+                                status = newStatus
+                            }
+                        }
+
+                        connection.connect(
+                            host: address.host,
+                            port: address.port
+                        )
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.cyan)
-                    .frame(maxWidth: .infinity)
 
-                    NavigationLink(destination: ServerListView()) {
-                        Text("СПИСОК СЕРВЕРОВ")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
+                    Button("ОТКЛЮЧИТЬСЯ") {
+                        connection.disconnect()
+                        status = "Отключено"
                     }
                     .buttonStyle(.bordered)
-                    .tint(.cyan)
+
+                    NavigationLink("СПИСОК СЕРВЕРОВ") {
+                        ServerListView()
+                    }
+                    .foregroundStyle(.cyan)
 
                     Text(status)
                         .foregroundStyle(.white.opacity(0.7))
 
                     Spacer()
 
-                    Text("MTA Mobile iOS • Development 0.2")
+                    Text("MTA Mobile iOS • Development")
                         .font(.caption)
                         .foregroundStyle(.gray)
                 }
