@@ -21,13 +21,20 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build iOS app
+      - name: Build for iPhone
         run: |
           xcodebuild \
             -project MTAMobile.xcodeproj \
             -scheme MTAMobile \
-            -sdk iphonesimulator \
+            -sdk iphoneos \
             -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: MTAMobile-iOS
+          path: build/Build/Products/Debug-iphoneos/MTAMobile.app
