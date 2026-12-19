@@ -1,18 +1,15 @@
-
 import Foundation
 import Network
 
 final class MTAServerConnection {
-
     private var connection: NWConnection?
-
     var onStatusChanged: ((String) -> Void)?
 
     func connect(host: String, port: UInt16) {
         disconnect()
 
         guard let endpointPort = NWEndpoint.Port(rawValue: port) else {
-            onStatusChanged?("Invalid port")
+            onStatusChanged?("Неверный порт")
             return
         }
 
@@ -28,13 +25,13 @@ final class MTAServerConnection {
             DispatchQueue.main.async {
                 switch state {
                 case .ready:
-                    self?.onStatusChanged?("TCP connected")
+                    self?.onStatusChanged?("TCP подключён")
                 case .failed(let error):
-                    self?.onStatusChanged?("Connection failed: \(error.localizedDescription)")
+                    self?.onStatusChanged?("Ошибка: \(error.localizedDescription)")
                 case .cancelled:
-                    self?.onStatusChanged?("Disconnected")
+                    self?.onStatusChanged?("Отключено")
                 case .preparing:
-                    self?.onStatusChanged?("Connecting...")
+                    self?.onStatusChanged?("Подключение...")
                 default:
                     break
                 }
@@ -49,3 +46,4 @@ final class MTAServerConnection {
         connection = nil
     }
 }
+            
